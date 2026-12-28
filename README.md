@@ -22,3 +22,5 @@ cp .env.example .env
 ```
 
 Fill in `.env`, then run `./init.sh` to build and start the API container. The private repo script uses `sudo docker compose` and follows container logs.
+
+If GitHub returns HTTP 422 while adding the deploy key, check whether the organization allows deploy keys under **Settings > Member privileges > Deploy keys**. The key created by this script is read-only and scoped to the API repository. A 422 can also mean the key is already attached to another repository.

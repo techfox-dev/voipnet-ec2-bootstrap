@@ -47,10 +47,15 @@ chmod 0644 "$DEPLOY_KEY.pub"
 public_key="$(cat "$DEPLOY_KEY.pub")"
 existing_keys="$(gh api "repos/$REPOSITORY/keys" --jq '.[].key')"
 if ! grep -Fxq -- "$public_key" <<< "$existing_keys"; then
-  gh api --method POST "repos/$REPOSITORY/keys" \
+  if ! gh api --method POST "repos/$REPOSITORY/keys" \
     -f title="$(hostname)-read-only-deploy" \
     -f key="$public_key" \
-    -F read_only=true >/dev/null
+    -F read_only=true >/dev/null; then
+    printf '%s\n' 'GitHub rejected the deploy key (HTTP 422).' \
+      'Common causes: deploy-key creation is disabled for techfox-dev, or this key is already used by another repository.' \
+      'An organization owner can check Settings > Member privileges > Deploy keys. Enabling deploy keys lets repositories use repo-scoped keys; this key remains read-only and limited to the API repository.' >&2
+    exit 1
+  fi
 fi
 
 ssh_config="$HOME/.ssh/config"
